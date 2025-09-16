@@ -1,0 +1,32 @@
+cache:
+  paths:
+    - .m2/repository/
+    - target/
+
+variables:
+  MAVEN_CLI_OPTS: "-s .m2/settings.xml --batch-mode"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+stages:
+  - build
+  - deploy
+  
+build:
+  image: maven:latest
+  when: manual
+  stage: build
+  script:
+    - mvn $MAVEN_CLI_OPTS clean install
+  
+deploy:
+  image: google/cloud-sdk:latest
+  stage: deploy
+  when: manual
+  environment: $CI_ENVIRONMENT_NAME
+  script:
+    - echo $GCLOUD_SERVICE_KEY > ${HOME}/gcloud-service-key.json
+    - gcloud auth activate-service-account --key-file ${HOME}/gcloud-service-key.json
+    - gcloud config set project $GCLOUD_TEST_DEV_PROJECT
+    - for i in $(gcloud compute os-login ssh-keys list | grep -v FINGERPRINT); do echo $i; gcloud compute os-login ssh-keys remove --key $i; done
+    - gcloud compute scp --zone=us-central1-b target/*.jar $GCLOUD_SERVER:$DEPLOY_USER
+    - gcloud compute ssh --zone=us-central1-b $GCLOUD_SERVER --command=$DEPLOY_USER/restart-console.sh
