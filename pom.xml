@@ -23,7 +23,7 @@
         <swagger.springfox.version>2.6.1</swagger.springfox.version>
         <apache.commons.version>3.8.1</apache.commons.version>
         <stream.sdk.version>1.2.5</stream.sdk.version>
-        <platform.sdk.version>1.32.5</platform.sdk.version>
+        <platform.sdk.version>1.44.13</platform.sdk.version>
         <git.commit.id.plugin.version>4.9.10</git.commit.id.plugin.version>
    </properties>
 
